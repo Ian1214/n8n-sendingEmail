@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Send Message</title>
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0A1022;
+
+      --cardA: rgba(255,255,255,.06);
+      --cardB: rgba(255,255,255,.03);
+
+      --ink:#EAEAF0;
+      --muted: rgba(234,234,240,.68);
+      --faint: rgba(234,234,240,.46);
+
+      --line: rgba(255,255,255,.10);
+      --line2: rgba(255,255,255,.14);
+
+      --shadow: 0 30px 90px rgba(0,0,0,.55);
+      --shadow2: 0 18px 45px rgba(0,0,0,.38);
+
+      --ring: 0 0 0 5px rgba(99,102,241,.18);
+
+      --a1:#7C3AED;
+      --a2:#06B6D4;
+      --a3:#22C55E;
+
+      --ok:#34D399;
+      --bad:#FB7185;
+
+      --r: 26px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 650px at 14% 8%, rgba(124,58,237,.26), transparent 55%),
+        radial-gradient(950px 520px at 88% 18%, rgba(6,182,212,.18), transparent 55%),
+        radial-gradient(950px 520px at 56% 86%, rgba(34,197,94,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 36px 18px;
+    }
+
+    .wrap{
+      width: min(1040px, 100%);
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px){
+      .wrap{grid-template-columns:1fr}
+    }
+
+    .panel{
+      position:relative;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--cardA), var(--cardB));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(700px 240px at 22% 0%, rgba(124,58,237,.35), transparent 62%),
+        radial-gradient(700px 240px at 78% 10%, rgba(6,182,212,.26), transparent 62%);
+      opacity:.55;
+      pointer-events:none;
+      filter: blur(18px);
+    }
+
+    .panel::after{
+      content:"";
+      position:absolute;
+      inset: 0;
+      border-radius: var(--r);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      pointer-events:none;
+    }
+
+    .panel > *{position:relative}
+
+    .hero{
+      padding: 34px 30px 30px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,34,.45);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .22px;
+    }
+
+    .dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--a1), var(--a2));
+      box-shadow: 0 0 0 3px rgba(124,58,237,.14);
+    }
+
+    h1{
+      margin: 16px 0 10px;
+      font-size: 32px;
+      line-height: 1.12;
+      letter-spacing: -.55px;
+    }
+
+    .grad{
+      background: linear-gradient(90deg, rgba(234,234,240,.98), rgba(234,234,240,.78));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .sub{
+      margin:0;
+      max-width: 52ch;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .miniRow{
+      margin-top: 18px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(10,16,34,.40);
+      color: rgba(234,234,240,.88);
+      font-size: 13px;
+    }
+
+    .pill svg{opacity:.92}
+
+    .foot{
+      margin-top: 18px;
+      color: rgba(234,234,240,.55);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      color: rgba(234,234,240,.90);
+    }
+
+    .formCard{
+      padding: 28px;
+      background: rgba(8,12,22,.28);
+      border-left: 1px solid rgba(255,255,255,.08);
+    }
+
+    @media (max-width: 920px){
+      .formCard{
+        border-left:none;
+        border-top: 1px solid rgba(255,255,255,.08);
+      }
+    }
+
+    form{display:flex; flex-direction:column; gap: 14px}
+
+    .field{display:flex; flex-direction:column; gap: 7px}
+
+    label{
+      color: rgba(234,234,240,.62);
+      font-size: 12px;
+      letter-spacing: .22px;
+    }
+
+    input, textarea{
+      width:100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,34,.48);
+      color: var(--ink);
+      padding: 13px 14px;
+      outline:none;
+      transition: box-shadow .2s ease, border-color .2s ease, transform .06s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+      font-size: 15px;
+    }
+
+    input{height: 48px}
+
+    textarea{
+      min-height: 132px;
+      resize: vertical;
+      padding-top: 12px;
+    }
+
+    input:focus, textarea:focus{
+      border-color: rgba(99,102,241,.52);
+      box-shadow: var(--ring), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .hintLine{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      color: rgba(234,234,240,.52);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .actions{
+      display:flex;
+      gap: 12px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top: 6px;
+    }
+
+    .btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: white;
+      font-weight: 650;
+      letter-spacing: .15px;
+      background: linear-gradient(90deg, rgba(124,58,237,.98), rgba(6,182,212,.92));
+      box-shadow: 0 18px 42px rgba(124,58,237,.20);
+      transition: transform .12s ease, box-shadow .18s ease, filter .18s ease, opacity .2s ease;
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+    }
+
+    .btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 22px 55px rgba(124,58,237,.22);
+      filter: brightness(1.05);
+    }
+
+    .btn:active{
+      transform: translateY(0px);
+      box-shadow: 0 14px 40px rgba(124,58,237,.18);
+    }
+
+    .btn[disabled]{opacity:.55; cursor:not-allowed; transform:none}
+
+    .ghost{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: none;
+      color: rgba(234,234,240,.92);
+    }
+
+    .ghost:hover{
+      box-shadow: none;
+      filter:none;
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.18);
+    }
+
+    .ico{
+      width: 18px;
+      height: 18px;
+      display:inline-block;
+    }
+
+    .spinner{
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: rgba(255,255,255,.95);
+      animation: spin .85s linear infinite;
+    }
+
+    @keyframes spin{to{transform: rotate(360deg)}}
+
+    .toast{
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: min(420px, calc(100% - 36px));
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(10,16,34,.72);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display:none;
+      gap: 10px;
+      align-items:flex-start;
+      color: rgba(234,234,240,.88);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .toast.show{display:flex}
+
+    .toast strong{color: var(--ink)}
+    .toast.ok{border-color: rgba(52,211,153,.30)}
+    .toast.bad{border-color: rgba(251,113,133,.30)}
+
+    .toast .ticon{
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      margin-top: 1px;
+      opacity:.95;
+    }
+
+    .sep{
+      height: 1px;
+      width: 100%;
+      background: rgba(255,255,255,.08);
+      margin: 8px 0 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <section class="panel hero">
+      <div class="badge">
+        <span class="dot"></span>
+        n8n Webhook to Gmail
+      </div>
+
+      <h1><span class="grad">Send a premium message</span></h1>
+      <p class="sub">
+        This page posts JSON to your webhook. Your workflow sends the email through Gmail.
+      </p>
+
+      <div class="miniRow">
+        <div class="pill">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7.5l8 5 8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Gmail delivery
+        </div>
+        <div class="pill">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 18v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M2 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4.93 4.93l2.83 2.83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16.24 16.24l2.83 2.83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4.93 19.07l2.83-2.83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Fast send
+        </div>
+        <div class="pill">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V6l-8-4-8 4v6c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          Clean UI
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="foot">
+        Shortcut: <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to send.
+      </div>
+    </section>
+
+    <section class="panel formCard">
+      <form id="sendForm" autocomplete="on">
+        <div class="field">
+          <label for="email">Recipient email</label>
+          <input type="email" id="email" placeholder="name@example.com" required />
+        </div>
+
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" placeholder="Subject line" required />
+        </div>
+
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Write your message..." required></textarea>
+          <div class="hintLine">
+            <span id="hintLeft">Plain text</span>
+            <span id="charCount">0</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="sendBtn" type="submit">
+            <span id="btnIcon" aria-hidden="true">
+              <svg class="ico" viewBox="0 0 24 24" fill="none">
+                <path d="M4 8l8 5 8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span id="btnText">Send</span>
+          </button>
+
+          <button class="btn ghost" type="button" id="clearBtn">Clear</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const WEBHOOK_URL = "https://iancadiz.app.n8n.cloud/webhook-test/fda8d82f-1703-4f1c-950a-60120fe360c9";
+
+    const form = document.getElementById("sendForm");
+    const emailEl = document.getElementById("email");
+    const subjectEl = document.getElementById("subject");
+    const msgEl = document.getElementById("message");
+
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const btnText = document.getElementById("btnText");
+    const btnIcon = document.getElementById("btnIcon");
+    const charCount = document.getElementById("charCount");
+
+    const toast = document.getElementById("toast");
+
+    function toastIcon(type){
+      if(type === "ok"){
+        return '<svg class="ticon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+      if(type === "bad"){
+        return '<svg class="ticon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 17h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+      }
+      return '<svg class="ticon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s8-4 8-10V6l-8-4-8 4v6c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    }
+
+    let toastTimer = null;
+
+    function showToast(type, title, text){
+      toast.classList.remove("ok","bad","show");
+      if(type) toast.classList.add(type);
+
+      toast.innerHTML = toastIcon(type) + '<div><strong>' + title + '</strong> ' + text + '</div>';
+      toast.classList.add("show");
+
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function setBusy(isBusy){
+      sendBtn.disabled = isBusy;
+      clearBtn.disabled = isBusy;
+
+      if(isBusy){
+        btnIcon.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+        btnText.textContent = "Sending";
+      }else{
+        btnIcon.innerHTML =
+          '<svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M4 8l8 5 8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+          '</svg>';
+        btnText.textContent = "Send";
+      }
+    }
+
+    function updateCount(){
+      charCount.textContent = String(msgEl.value.length) + " chars";
+    }
+
+    updateCount();
+    msgEl.addEventListener("input", updateCount);
+
+    clearBtn.addEventListener("click", () => {
+      emailEl.value = "";
+      subjectEl.value = "";
+      msgEl.value = "";
+      updateCount();
+      emailEl.focus();
+      showToast("", "Ready.", "Enter details and send.");
+    });
+
+    msgEl.addEventListener("keydown", (e) => {
+      if((e.ctrlKey || e.metaKey) && e.key === "Enter"){
+        form.requestSubmit();
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = emailEl.value.trim();
+      const subject = subjectEl.value.trim();
+      const message = msgEl.value.trim();
+
+      if(!email || !subject || !message){
+        showToast("bad", "Missing info.", "Fill email, subject, message.");
+        return;
+      }
+
+      setBusy(true);
+      showToast("", "Sending.", "Request is going to your webhook.");
+
+      try{
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, subject, message })
+        });
+
+        const text = await res.text();
+
+        if(!res.ok){
+          showToast("bad", "Send failed.", "Webhook returned " + res.status + ".");
+          setBusy(false);
+          return;
+        }
+
+        showToast("ok", "Sent.", "Check inbox or spam.");
+        setBusy(false);
+      }catch(err){
+        showToast("bad", "Send failed.", "Network or CORS issue.");
+        setBusy(false);
+      }
+    });
+  </script>
+</body>
+</html>
